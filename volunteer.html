@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Volunteer Registration</title>
+</head>
+<body>
+
+<h2>Volunteer Registration</h2>
+
+<input type="text" id="name" placeholder="Your Name"><br><br>
+<input type="text" id="event" placeholder="Event Name"><br><br>
+<input type="text" id="availability" placeholder="Availability (e.g. Morning)"><br><br>
+
+<button id="volunteerBtn">Register</button>
+
+<script type="module">
+import { db } from "./firebase.js";
+import { collection, addDoc } from 
+"https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+document.getElementById("volunteerBtn").addEventListener("click", async () => {
+
+  const name = document.getElementById("name").value;
+  const event = document.getElementById("event").value;
+  const availability = document.getElementById("availability").value;
+
+  await addDoc(collection(db, "volunteers"), {
+    name,
+    event,
+    availability,
+    status: "Registered",
+    createdAt: new Date()
+  });
+
+  alert("Volunteer Registered!");
+});
+</script>
+
+</body>
+</html>

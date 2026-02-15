@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Complaints</title>
+</head>
+<body>
+
+<h2>Submit Complaint</h2>
+
+<select id="category">
+  <option>Internet</option>
+  <option>Electricity</option>
+  <option>Water</option>
+  <option>Maintenance</option>
+</select><br><br>
+
+<input type="text" id="desc" placeholder="Description"><br><br>
+<button id="complaintBtn">Submit</button>
+
+<script type="module">
+import { db } from "./firebase.js";
+import { collection, addDoc } from 
+"https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+document.getElementById("complaintBtn").addEventListener("click", async () => {
+
+  const category = document.getElementById("category").value;
+  const description = document.getElementById("desc").value;
+
+  await addDoc(collection(db, "complaints"), {
+    category,
+    description,
+    status: "Submitted",
+    createdAt: new Date()
+  });
+
+  alert("Complaint Submitted!");
+});
+</script>
+
+</body>
+</html>

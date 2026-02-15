@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Lost & Found</title>
+</head>
+<body>
+
+<h2>Post Lost Item</h2>
+
+<input type="text" id="title" placeholder="Title"><br><br>
+<input type="text" id="description" placeholder="Description"><br><br>
+<button id="postBtn">Post</button>
+
+<script type="module">
+import { db } from "./firebase.js";
+import { collection, addDoc } from 
+"https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+document.getElementById("postBtn").addEventListener("click", async () => {
+
+  const title = document.getElementById("title").value;
+  const description = document.getElementById("description").value;
+
+  await addDoc(collection(db, "lost_found_items"), {
+    title,
+    description,
+    status: "Pending",
+    createdAt: new Date()
+  });
+
+  alert("Item Posted!");
+});
+</script>
+
+</body>
+</html>

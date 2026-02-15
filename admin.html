@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Admin Panel - Saylani Portal</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h2>Admin Panel</h2>
+
+<h3>Lost & Found Items</h3>
+<div id="lostContainer"></div>
+
+<h3>Complaints</h3>
+<div id="complaintsContainer"></div>
+
+<h3>Volunteers</h3>
+<div id="volunteersContainer"></div>
+
+<script type="module">
+import { db } from "./firebase.js";
+import { collection, getDocs, updateDoc, doc, onSnapshot } 
+  from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+// 🔹 Load Lost & Found (Real-time)
+const lostContainer = document.getElementById("lostContainer");
+onSnapshot(collection(db, "lost_found_items"), (snapshot) => {
+  lostContainer.innerHTML = "";
+  snapshot.forEach(docSnap => {
+    const data = docSnap.data();
+    lostContainer.innerHTML += `
+      <div style="margin-bottom:10px;">
+        <strong>${data.title}</strong> - ${data.status}
+        ${data.status === "Pending" ? `<button onclick="markFound('${docSnap.id}')">Mark Found</button>` : ""}
+      </div>
+    `;
+  });
+});
+
+// Mark Lost Item Found
+window.markFound = async (id) => {
+  await updateDoc(doc(db, "lost_found_items", id), { status: "Found" });
+};
+
+// 🔹 Load Complaints (Real-time)
+const complaintsContainer = document.getElementById("complaintsContainer");
+onSnapshot(collection(db, "complaints"), (snapshot) => {
+  complaintsContainer.innerHTML = "";
+  snapshot.forEach(docSnap => {
+    const data = docSnap.data();
+    complaintsContainer.innerHTML += `
+      <div style="margin-bottom:10px;">
+        <strong>${data.category}</strong> - ${data.status}
+        ${data.status !== "Resolved" ? `<button onclick="resolveComplaint('${docSnap.id}')">Resolve</button>` : ""}
+      </div>
+    `;
+  });
+});
+
+// Resolve Complaint
+window.resolveComplaint = async (id) => {
+  await updateDoc(doc(db, "complaints", id), { status: "Resolved" });
+};
+
+// 🔹 Load Volunteers (Real-time)
+const volunteersContainer = document.getElementById("volunteersContainer");
+onSnapshot(collection(db, "volunteers"), (snapshot) => {
+  volunteersContainer.innerHTML = "";
+  snapshot.forEach(docSnap => {
+    const data = docSnap.data();
+    volunteersContainer.innerHTML += `
+      <div style="margin-bottom:10px;">
+        <strong>${data.name}</strong> - ${data.event} (${data.availability})
+      </div>
+    `;
+  });
+});
+</script>
+
+</body>
+</html>
